@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
+backend/uploads/*
+!backend/uploads/.gitkeep
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
