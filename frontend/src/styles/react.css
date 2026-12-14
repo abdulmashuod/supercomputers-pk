@@ -1,0 +1,22 @@
+/* State-driven equivalents of the CSS-only tricks used in the static site */
+.modal.is-open { display: grid; }
+.mpanel.is-active { display: block; }
+.seg__item.is-active { background: var(--bg-tint); }
+.seg__item.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand); }
+button.seg__item { text-align: left; border: 0; border-right: 1px solid var(--border); background: transparent; font: inherit; cursor: pointer; }
+button.seg__item:last-child { border-right: 0; }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.btn--loading::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast-wrap { display: grid; gap: 10px; }
+.tab-btn { padding: 10px 20px; border-radius: 8px; font-weight: 500; color: var(--text-2); background: transparent; border: 0; cursor: pointer; }
+.tab-btn[aria-selected="true"] { background: var(--bg-surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.selected-row { background: var(--bg-tint); border-radius: 10px; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--brand); font-weight: 500; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.empty { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 32px; }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--brand); border-right-color: transparent; animation: spin .7s linear infinite; display: inline-block; }
+.toast-wrap { position: fixed; right: 24px; top: 92px; z-index: 80; }
+@media print { .site-header, .site-footer, .no-print { display: none !important; } }
+.sidebar nav a.is-current { background: var(--bg-tint); color: var(--brand); }
+.ticket { transition: background-color .15s; } .ticket:hover { background: var(--bg-subtle); }

@@ -1,0 +1,65 @@
+/* ==========================================================
+   Supercomputers.pk — design tokens (mirrors Figma variables)
+   Light is the default. Dark applies when either:
+   - <html data-theme="dark"> is set (use this from JS later), or
+   - the header checkbox #theme-switch is checked (CSS-only toggle)
+   ========================================================== */
+:root {
+  /* surfaces */
+  --bg-page: #F6F8FB;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF1F6;
+  --bg-tint: #E4ECF7;
+  --border: #DCE3EC;
+  --border-strong: #B9C5D6;
+  /* text */
+  --text: #0E1F3D;
+  --text-2: #455672;
+  --text-3: #76849A;
+  --on-brand: #FFFFFF;
+  /* brand */
+  --brand: #12294F;
+  --brand-hover: #0C1D3A;
+  --brand-2: #4A6FA5;
+  --accent: #6C8EBF;
+  /* status */
+  --ok: #2E7757;   --ok-bg: #E6F2EC;
+  --warn: #A86F14; --warn-bg: #FAF0DC;
+  --err: #A84444;  --err-bg: #F6E5E5;
+  --info: #3C639B; --info-bg: #E4ECF7;
+  /* spacing / radius / elevation */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px;
+  --shadow-sm: 0 1px 2px rgba(14, 31, 61, .05);
+  --shadow-md: 0 12px 32px rgba(14, 31, 61, .12);
+  /* type */
+  --font-head: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --gutter: clamp(20px, 4vw, 56px);
+  --maxw: 1328px;
+  color-scheme: light;
+}
+
+html[data-theme="dark"],
+html:has(#theme-switch:checked) {
+  --bg-page: #0B1220;
+  --bg-surface: #121B2E;
+  --bg-subtle: #18233A;
+  --bg-tint: #182B4D;
+  --border: #2A3857;
+  --border-strong: #3E4F73;
+  --text: #F1F4F9;
+  --text-2: #A9B6CC;
+  --text-3: #7F8EA8;
+  --brand: #4F7DC2;
+  --brand-hover: #6B94D6;
+  --brand-2: #86A6D6;
+  --accent: #8FAEDB;
+  --ok: #62B58D;   --ok-bg: #14291F;
+  --warn: #DDAA48; --warn-bg: #2D2512;
+  --err: #DE8787;  --err-bg: #2D1818;
+  --info: #86A6D6; --info-bg: #182B4D;
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
