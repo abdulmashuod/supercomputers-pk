@@ -1,18 +1,20 @@
 import { Link, useParams, Navigate } from 'react-router-dom';
-import { Btn, Art } from '../components/ui.jsx';
+import { Btn } from '../components/ui.jsx';
+import Product3D from '../components/Product3D.jsx';
 import { CATS, FAMILIES, ROWS } from '../data/machines.js';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 
 function Family({ cat, fam }) {
   const [a, b] = fam.machines;
   return (
     <article className="family">
-      <figure className="shot"><svg viewBox="0 0 120 150" aria-hidden="true"><use href={`#${cat.art}`} /></svg><figcaption>Product photo</figcaption></figure>
+      <figure className="shot shot--3d"><Product3D cat={cat.key} family={fam.name} tier={300} size="md" name={fam.name} /><figcaption>{fam.name} · hover to look inside</figcaption></figure>
       <div className="family__body">
         <header><p className="caps brand-caps">{fam.workload}</p><h3 className="family__name">{fam.name}</h3><p className="secondary">{fam.blurb}</p></header>
         <table className="spec-table">
-          <thead><tr><td /><th scope="col"><span>{a.name}</span></th><th scope="col"><span>{b.name}</span></th></tr></thead>
+          <thead><tr><td /><th scope="col"><Link to={`/machines/${cat.key}/${a.id}`}><span>{a.name}</span></Link></th><th scope="col"><Link to={`/machines/${cat.key}/${b.id}`}><span>{b.name}</span></Link></th></tr></thead>
           <tbody>{ROWS[cat.key].map((r, i) => <tr key={r}><th scope="row">{r}</th><td>{a.specs[i]}</td><td>{b.specs[i]}</td></tr>)}</tbody>
-          <tfoot><tr><td />{[a, b].map((m) => <td key={m.id}><div className="row"><Btn to={`/configurator?preset=${m.id}`} sm>{cat.key === 'clusters' ? 'See this cluster' : 'Configure'}</Btn><Btn to="/contact" kind="ghost" sm>Request a quote</Btn></div></td>)}</tr></tfoot>
+          <tfoot><tr><td />{[a, b].map((m) => <td key={m.id}><div className="row">{cat.key === 'workstations' ? <Btn to={`/configurator?preset=${m.id}`} sm>Configure</Btn> : <Btn to={`/machines/${cat.key}/${m.id}`} sm>{cat.key === 'clusters' ? 'See this cluster' : 'View specification'}</Btn>}<Btn to="/contact" kind="ghost" sm>Request a quote</Btn></div></td>)}</tr></tfoot>
         </table>
       </div>
     </article>
@@ -20,7 +22,7 @@ function Family({ cat, fam }) {
 }
 
 export default function Machines() {
-  const { cat } = useParams();
+  const { cat } = useParams(); useDocTitle('The machines we build');
   const active = cat || 'workstations';
   if (cat && !CATS.some((c) => c.key === cat)) return <Navigate to="/machines" replace />;
   const current = CATS.find((c) => c.key === active);

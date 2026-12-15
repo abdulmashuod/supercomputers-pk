@@ -60,3 +60,9 @@ export function estimateFromRequirement(req) {
   const storage = [1, 2, 2, 4, 4][Math.min(4, load)];
   return [['CPU cores', `${cores} – ${cores + 8}`, 'Parallel solver capacity'], ['RAM', `${ram} GB`, 'Large models in memory'], ['GPU memory', `${gpu} GB`, 'Viewport and graphics'], ['Storage', `${storage} TB NVMe`, 'Models, results, backups']];
 }
+
+// Pull plain numbers out of calculator results so the configurator can start from them
+export function estimateNumbers(results) {
+  const n = (label) => { const v = results.find((r) => r[0].toLowerCase().startsWith(label))?.[1] || ''; const nums = v.match(/[\d.]+/g); return nums ? Number(nums[nums.length - 1]) : 0; };
+  return { cores: n('cpu'), ram: n('ram'), gpu: n('gpu') };
+}

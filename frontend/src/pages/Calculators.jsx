@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 import { Btn, Badge, PageHead, Field, Select, Spec, Meter, Notice } from '../components/ui.jsx';
-import { sizeEtabs, sizeCfd, sizeAi, level, ETABS_ANALYSIS, CFD_PHYSICS, AI_METHODS } from '../lib/sizing.js';
+import { sizeEtabs, sizeCfd, sizeAi, level, ETABS_ANALYSIS, CFD_PHYSICS, AI_METHODS, estimateNumbers } from '../lib/sizing.js';
 import { printReport, rows } from '../lib/print.js';
 
 const TABS = [['etabs', 'ETABS structural'], ['cfd', 'CFD simulation'], ['ai', 'AI & machine learning']];
@@ -8,7 +10,7 @@ const DEF = { etabs: { storeys: '40', elements: '120000', analysis: 'Nonlinear t
 const num = (v) => Number(String(v).replace(/,/g, ''));
 
 function Panel({ kind }) {
-  const [v, setV] = useState(DEF[kind]); const [errs, setErrs] = useState({}); const [out, setOut] = useState(() => compute(kind, DEF[kind])); const [busy, setBusy] = useState(false);
+  const nav = useNavigate(); const [v, setV] = useState(DEF[kind]); const [errs, setErrs] = useState({}); const [out, setOut] = useState(() => compute(kind, DEF[kind])); const [busy, setBusy] = useState(false);
   const set = (k) => (x) => { setV((p) => ({ ...p, [k]: x })); setErrs((p) => ({ ...p, [k]: undefined })); };
   function compute(k, s) {
     if (k === 'etabs') return sizeEtabs({ storeys: num(s.storeys), elements: num(s.elements), analysis: s.analysis, loadCases: num(s.loadCases) });
@@ -37,13 +39,14 @@ function Panel({ kind }) {
         <div className="grid cols-4">{out.results.map(([l, x, n]) => <Spec key={l} label={l} value={x} note={n} />)}</div>
         <section className="card" style={{ padding: 24 }}><h3>Workload profile</h3><p className="small secondary">Where this workload puts the most demand on the system.</p><div className="meters">{out.profile.map(([k, p]) => <Meter key={k} label={k} value={p} text={level(p)} />)}</div></section>
         <Notice kind="warn">These figures are planning estimates only. Actual requirements depend on model complexity, software version and workflow, and must be verified by an engineer.</Notice>
-        <div className="row btn-stack"><Btn to="/contact">Send to an engineer</Btn><Btn to="/configurator" kind="secondary">Use in configurator</Btn><Btn kind="ghost" onClick={pdf}>Download estimate (PDF)</Btn></div>
+        <div className="row btn-stack"><Btn to="/contact">Send to an engineer</Btn><Btn kind="secondary" onClick={() => nav('/configurator', { state: { estimate: estimateNumbers(out.results) } })}>Use in configurator</Btn><Btn kind="ghost" onClick={pdf}>Download estimate (PDF)</Btn></div>
       </div>
     </div>
   );
 }
 
 export default function Calculators() {
+  useDocTitle('Workload sizing calculators');
   const [tab, setTab] = useState('etabs');
   return (
     <>

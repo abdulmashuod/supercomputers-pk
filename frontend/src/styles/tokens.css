@@ -15,16 +15,17 @@
   /* text */
   --text: #0E1F3D;
   --text-2: #455672;
-  --text-3: #76849A;
+  --text-3: #586880;
   --on-brand: #FFFFFF;
   /* brand */
   --brand: #12294F;
+  --brand-text: #12294F; /* brand colour when used as text/links (lighter in dark mode for contrast) */
   --brand-hover: #0C1D3A;
-  --brand-2: #4A6FA5;
+  --brand-2: #3F6399;
   --accent: #6C8EBF;
   /* status */
   --ok: #2E7757;   --ok-bg: #E6F2EC;
-  --warn: #A86F14; --warn-bg: #FAF0DC;
+  --warn: #865709; --warn-bg: #FAF0DC;
   --err: #A84444;  --err-bg: #F6E5E5;
   --info: #3C639B; --info-bg: #E4ECF7;
   /* spacing / radius / elevation */
@@ -51,9 +52,10 @@ html:has(#theme-switch:checked) {
   --border-strong: #3E4F73;
   --text: #F1F4F9;
   --text-2: #A9B6CC;
-  --text-3: #7F8EA8;
-  --brand: #4F7DC2;
-  --brand-hover: #6B94D6;
+  --text-3: #8C9AB3;
+  --brand: #3C6BB0;
+  --brand-text: #93B4EA;
+  --brand-hover: #4677BD;
   --brand-2: #86A6D6;
   --accent: #8FAEDB;
   --ok: #62B58D;   --ok-bg: #14291F;

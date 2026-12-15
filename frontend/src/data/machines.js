@@ -43,7 +43,7 @@ export const FAMILIES = {
       machines: [m('Fusion Grid Vault 200', ['6', '192', 'None', '2 × 100 GbE', '1.0 PB Ceph', '1']), m('Fusion Grid Vault 300', ['12', '384', 'None', '2 × 100 GbE', '2.4 PB Ceph', '2'])] },
   ],
 };
-export const ALL_MACHINES = Object.entries(FAMILIES).flatMap(([cat, fams]) => fams.flatMap((f) => f.machines.map((x) => ({ ...x, cat, workload: f.workload }))));
+export const ALL_MACHINES = Object.entries(FAMILIES).flatMap(([cat, fams]) => fams.flatMap((f) => f.machines.map((x, i) => ({ ...x, cat, workload: f.workload, family: f.name, tier: i === 0 ? 200 : 300 }))));
 
 export const SOLUTIONS = [
   { name: 'Engineering Design', desc: 'CAD, BIM and structural analysis.', tags: ['Revit', 'ETABS', 'AutoCAD'] },
@@ -66,3 +66,43 @@ export const PROCESS_MENU = [
   { label: 'Site Readiness Planner', to: '/site-readiness', desc: 'Power, cooling and space checks' },
   { label: 'Build & Burn-in Tracker', to: '/build-tracker', desc: 'Follow assembly and testing' },
 ];
+
+// ---------- Lookups ----------
+export const findMachine = (cat, id) => {
+  for (const fam of FAMILIES[cat] || []) { const i = fam.machines.findIndex((x) => x.id === id); if (i >= 0) return { cat, family: fam, machine: fam.machines[i], sibling: fam.machines[1 - i], tier: i === 0 ? 200 : 300 }; }
+  return null;
+};
+export const findMachineAnywhere = (id) => { for (const c of Object.keys(FAMILIES)) { const f = findMachine(c, id); if (f) return f; } return null; };
+
+// Numeric workstation figures (SAMPLE values) used by the comparison tool and the configurator presets.
+export const WS_NUM = {
+  'fusion-studio-200': { cores: 12, ram: 32, gpuMem: 16, storage: 1, power: 750, cost: 2.8 }, 'fusion-studio-300': { cores: 24, ram: 64, gpuMem: 32, storage: 2, power: 1000, cost: 4.4 },
+  'fusion-sim-200': { cores: 24, ram: 128, gpuMem: 16, storage: 2, power: 900, cost: 4.0 }, 'fusion-sim-300': { cores: 32, ram: 256, gpuMem: 32, storage: 4, power: 1150, cost: 6.2 },
+  'fusion-ai-200': { cores: 16, ram: 64, gpuMem: 16, storage: 2, power: 850, cost: 3.4 }, 'fusion-ai-300': { cores: 32, ram: 128, gpuMem: 64, storage: 4, power: 1500, cost: 7.5 },
+  'fusion-fury-200': { cores: 32, ram: 256, gpuMem: 32, storage: 4, power: 1100, cost: 5.1 }, 'fusion-fury-300': { cores: 64, ram: 512, gpuMem: 96, storage: 8, power: 1600, cost: 9.4 },
+};
+
+// Configurator starting point for a workstation (parts ids from lib/compat.js)
+export function presetFor(id) {
+  const n = WS_NUM[id]; if (!n) return null;
+  const big = n.cores >= 24 || n.ram >= 128;
+  return { cpu: n.cores >= 32 ? 'tr32' : big ? 'tr24' : 'r9', board: big ? 'wrx90' : 'x670', gpu: n.gpuMem >= 32 ? 'g5090' : n.gpuMem >= 24 ? 'ada' : 'g5080', ram: n.ram >= 128 ? 'r192' : 'r64', storage: n.storage >= 4 ? 's4' : 's2', psu: n.power >= 1000 ? 'p1200' : 'p850', case: n.gpuMem >= 32 ? 'ft360' : big ? 'ft360' : 'mt' };
+}
+// Configurator starting point from a calculator estimate (cores, ramGB, gpuGB)
+export function presetFromEstimate({ cores, ram, gpu }) {
+  const big = cores >= 24 || ram >= 128;
+  return { cpu: cores >= 32 ? 'tr32' : big ? 'tr24' : 'r9', board: big ? 'wrx90' : 'x670', gpu: gpu >= 32 ? 'g5090' : gpu >= 24 ? 'ada' : 'g5080', ram: ram >= 128 ? 'r192' : 'r64', storage: 's4', psu: 'p1200', case: 'ft360' };
+}
+
+// ---------- Solution pages ----------
+export const SOLUTION_PAGES = [
+  { slug: 'engineering-design', name: 'Engineering Design', match: /engineering/i, intro: 'CAD, BIM and structural analysis. These jobs are mostly single-threaded to moderately parallel, so clock speed, memory capacity and a certified graphics card matter more than raw core count.', how: 'We size by the largest model you open (storeys, elements, drawing sets), the number of people sharing the machine, and the analysis types you run.', software: ['Revit', 'ETABS', 'AutoCAD', 'SAP2000'], tool: { to: '/sizing-calculators', label: 'Open the ETABS calculator' } },
+  { slug: 'ai-machine-learning', name: 'AI & Machine Learning', match: /^ai\b|ai and ml|ai &/i, intro: 'Training, fine-tuning and serving models. Video memory decides which models fit, and system memory and storage keep the cards fed.', how: 'We start from the model size and method (inference, LoRA, full fine-tune), then size the GPU memory, data pipeline and storage around it.', software: ['PyTorch', 'TensorFlow', 'Local LLMs'], tool: { to: '/sizing-calculators', label: 'Open the AI calculator' } },
+  { slug: 'scientific-computation', name: 'Scientific Computation', match: /scientific/i, intro: 'Simulation and shared research compute. Memory bandwidth and core count set how fast a study finishes, and shared machines need headroom for several users.', how: 'We size by problem size, the codes you run and how many researchers share the system.', software: ['MATLAB', 'GROMACS'], tool: { to: '/requirement-builder', label: 'Start the requirement builder' } },
+  { slug: 'computational-fluid-dynamics', name: 'Computational Fluid Dynamics', match: /fluid/i, intro: 'Overnight solves with clear queues. Memory speed is the first limit and core count the second, and solver licences often decide how many cores are worth buying.', how: 'We size by mesh size, physics model and runs per week, and match core count to your solver licence.', software: ['Ansys Fluent', 'OpenFOAM', 'STAR-CCM+'], tool: { to: '/sizing-calculators', label: 'Open the CFD calculator' } },
+  { slug: 'database-storage', name: 'Database & Storage', match: /database|storage/i, intro: 'Dense, fast, reliable. Capacity and fast access for your data, with room to plan backups and redundancy.', how: 'We size by data volume, growth, read/write mix and the recovery targets you need to meet.', software: [], tool: { to: '/requirement-builder', label: 'Start the requirement builder' } },
+  { slug: 'web-application', name: 'Web & Application', match: /web|private cloud/i, intro: 'Servers that stay up. Processor capacity for your applications, concurrent users and virtual machines, with redundant power.', how: 'We size by concurrent users, virtual machine count and the uptime you need.', software: [], tool: { to: '/requirement-builder', label: 'Start the requirement builder' } },
+];
+export const solutionBySlug = (s) => SOLUTION_PAGES.find((x) => x.slug === s);
+export const solutionSlug = (name) => SOLUTION_PAGES.find((x) => x.name === name)?.slug;
+export const machinesForSolution = (sol) => ALL_MACHINES.filter((m) => sol.match.test(m.workload));

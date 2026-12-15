@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 import { Btn, Badge, PageHead, Field, Select, Chips, Tile, Progress, Notice } from '../components/ui.jsx';
 import { CPUS, GPUS, STORAGES, WORKLOADS, SOFTWARE, ISSUES, analyse } from '../lib/machineCheck.js';
 
 const DEF = { cpu: 'Intel Core i7-9700K · 8 cores', gpu: 'NVIDIA GTX 1660 · 6 GB', ram: '16', storage: '512 GB SATA SSD', workload: 'Structural analysis', software: ['ETABS', 'AutoCAD'], issues: ['Out of memory', 'Slow runs'] };
 export default function MachineCheck() {
+  useDocTitle('Existing machine check');
   const [v, setV] = useState(DEF); const [res, setRes] = useState(() => analyse({ ...DEF, ram: 16 })); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const set = (k) => (x) => { setV((p) => ({ ...p, [k]: x })); setErr(''); };
   const run = (e) => { e.preventDefault(); if (!(Number(v.ram) > 0)) { setErr('Enter the installed memory in GB'); return; } setBusy(true); setTimeout(() => { setRes(analyse({ ...v, ram: Number(v.ram) })); setBusy(false); }, 500); };

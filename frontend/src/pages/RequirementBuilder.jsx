@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/Auth.jsx';
 import { Btn, Badge, PageHead, Field, Select, Chips, Spec, Notice } from '../components/ui.jsx';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 import { useStore } from '../hooks/useStore.js';
 import { SIZE_OPTIONS, estimateFromRequirement } from '../lib/sizing.js';
 import { printReport, rows, esc } from '../lib/print.js';
-import { api } from '../lib/api.js';
+import { api } from '../api/index.js';
 
 const WORKLOADS = ['Structural analysis', 'CFD simulation', 'AI / machine learning', 'Rendering', 'Database & storage', 'Web & application'];
 const SOFTWARE = { 'Structural analysis': ['ETABS', 'SAP2000', 'AutoCAD', 'Revit'], 'CFD simulation': ['Ansys Fluent', 'OpenFOAM', 'STAR-CCM+'], 'AI / machine learning': ['PyTorch', 'TensorFlow', 'Local LLMs'], Rendering: ['Blender', '3ds Max', 'Lumion', 'DaVinci Resolve'], 'Database & storage': ['PostgreSQL', 'MySQL', 'Ceph'], 'Web & application': ['Linux / KVM', 'Docker', 'Kubernetes'] };
@@ -20,9 +22,11 @@ function Stepper({ cur, go }) {
 }
 
 export default function RequirementBuilder() {
+  useDocTitle('Requirement builder');
   const [req, setReq] = useStore('sc.req', EMPTY);
   const [step, setStep] = useStore('sc.req.step', 0);
-  const [err, setErr] = useState({}); const [busy, setBusy] = useState(false); const [done, setDone] = useState(null);
+  const { user } = useAuth(); const nav = useNavigate();
+  const [err, setErr] = useState({}); const [busy, setBusy] = useState(false); const [done, setDone] = useState(null); const [subErr, setSubErr] = useState('');
   const set = (k) => (v) => { setReq((p) => ({ ...p, [k]: v })); setErr((p) => ({ ...p, [k]: undefined })); };
   const validate = () => {
     const e = {};
@@ -33,7 +37,7 @@ export default function RequirementBuilder() {
   const next = () => { if (validate()) setStep(step + 1); };
   const estimate = estimateFromRequirement({ ...req, users: Number(req.users) || 1 });
   const reset = () => { setReq(EMPTY); setStep(0); setDone(null); };
-  const submit = async () => { setBusy(true); const doc = await api.submitRequirement(req, estimate); setBusy(false); setDone(doc); };
+  const submit = async () => { if (!user) { nav('/login?next=/requirement-builder'); return; } setBusy(true); setSubErr(''); try { setDone(await api.submitRequirement(req, estimate)); } catch (x) { setSubErr(x.message); } setBusy(false); };
   const pdf = () => printReport('Requirement summary', `<h1>Requirement summary</h1><p class="muted">Supercomputers.pk · ${new Date().toLocaleDateString()}</p><h2>Your answers</h2>${rows([['Workload', req.workload], ['Software', req.software.join(', ') || '—'], ['Project size', req.size], ['Users', req.users], ['Computing needs', req.needs], ['Problems', req.problems.join(', ') || '—'], ['Budget (PKR)', req.budget], ['Timeline', req.when]])}<h2>Estimated requirements</h2>${rows(estimate.map(([k, v, n]) => [k, `${v} — ${n}`]))}<p class="note">Estimate only. Must be verified by a Supercomputers engineer before a specification is quoted.</p>${req.notes ? `<h2>Notes</h2><p>${esc(req.notes)}</p>` : ''}`);
 
   if (step === 4) {
@@ -52,7 +56,7 @@ export default function RequirementBuilder() {
           </article>
           <aside className="card"><p className="caps">What happens next</p>
             <ol className="timeline"><li className="done"><span className="dot" /><div><strong>Summary generated</strong><span className="small muted">Your answers are structured</span></div></li><li className={done ? 'done' : 'current'}><span className="dot" /><div><strong>{done ? 'Sent to engineer' : 'Engineer review'}</strong><span className="small muted">{done ? 'Reply within 1 working day' : 'Submit to start'}</span></div></li><li className={done ? 'current' : ''}><span className="dot" /><div><strong>Specification</strong><span className="small muted">Configured and verified</span></div></li></ol>
-            {done ? <><Notice kind="tint">Saved to your Client Area as <strong>{done.ref}</strong>.</Notice><Btn to="/client-area/requirements" block>View in Client Area</Btn></> : <Btn block onClick={submit} loading={busy}>{busy ? 'Submitting…' : 'Submit to engineer'}</Btn>}
+            {done ? <><Notice kind="tint">Saved to your Client Area as <strong>{done.ref}</strong>.</Notice><Btn to="/client-area/requirements" block>View in Client Area</Btn></> : <>{subErr && <div className="notice notice--err" role="alert">{subErr}</div>}<Btn block onClick={submit} loading={busy}>{busy ? 'Submitting…' : user ? 'Submit to engineer' : 'Sign in to submit'}</Btn></>}
             <Btn kind="secondary" block onClick={pdf}>Download as PDF</Btn>
             {done ? <Btn kind="ghost" block onClick={reset}>Start a new requirement</Btn> : <Btn kind="ghost" block onClick={() => setStep(0)}>Edit answers</Btn>}
           </aside></div></div></div>

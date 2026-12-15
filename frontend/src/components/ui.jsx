@@ -76,3 +76,13 @@ export function useToast() {
   return [toast, useCallback((t) => setToast(t), [])];
 }
 export const money = (n) => `PKR ${(n / 1e6).toFixed(1)}M`;
+
+// Renders loading / error / content for a useApi() result
+export function Async({ state, children, skeleton }) {
+  if (state.loading && !state.data) return skeleton || <div className="card loading-card" role="status"><Spinner /> Loading…</div>;
+  if (state.error) return <div className="card card--err error-card" role="alert"><strong>We couldn’t load this.</strong><span className="small">{state.error.message}</span><button className="btn btn--secondary btn--sm" onClick={state.reload}>Try again</button></div>;
+  return children(state.data);
+}
+export function Empty({ title, text, to, cta }) {
+  return <div className="empty card"><div className="icon-tile" style={{ width: 56, height: 56 }} aria-hidden="true" /><strong style={{ fontWeight: 500 }}>{title}</strong><p className="small secondary">{text}</p>{to && <Btn to={to}>{cta}</Btn>}</div>;
+}

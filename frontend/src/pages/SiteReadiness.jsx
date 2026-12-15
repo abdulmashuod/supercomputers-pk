@@ -1,16 +1,18 @@
 import { useMemo } from 'react';
 import { Btn, Badge, PageHead, Field, Select, Progress, useToast, Toast } from '../components/ui.jsx';
 import { CHECKS, DEFAULTS, evaluate } from '../lib/readiness.js';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 import { useStore } from '../hooks/useStore.js';
 import { printReport, rows } from '../lib/print.js';
-import { api } from '../lib/api.js';
+import { api } from '../api/index.js';
 
 const SYM = { ok: '✓', warn: '!', err: '×' }; const BADGE = { ok: ['ok', 'Complete'], warn: ['warn', 'Warning'], err: ['err', 'Incomplete'] };
 export default function SiteReadiness() {
+  useDocTitle('Site readiness planner');
   const [a, setA] = useStore('sc.site', DEFAULTS); const [toast, setToast] = useToast();
   const r = useMemo(() => evaluate(a), [a]);
   const set = (k) => (v) => setA((p) => ({ ...p, [k]: v }));
-  const pdf = () => { api.addDocument({ kind: 'Site-readiness report', ref: `SR-${r.score}` }); printReport('Site readiness report', `<h1>Site readiness report</h1><p class="muted">Supercomputers.pk · ${new Date().toLocaleDateString()}</p><h2>Overall readiness: ${r.score}% — ${r.ready ? 'ready' : 'not ready yet'}</h2>${rows(r.list.map((l) => [l.title, `${l.status === 'ok' ? 'Complete' : l.status === 'warn' ? 'Warning' : 'Incomplete'} — ${l.detail}`]))}${r.improvements.length ? `<h2>Required improvements</h2><ul>${r.improvements.map((i) => `<li>${i}</li>`).join('')}</ul>` : ''}`); };
+  const pdf = () => { api.addDocument({ kind: 'Site-readiness report', ref: `SR-${r.score}` }).catch(() => {}); printReport('Site readiness report', `<h1>Site readiness report</h1><p class="muted">Supercomputers.pk · ${new Date().toLocaleDateString()}</p><h2>Overall readiness: ${r.score}% — ${r.ready ? 'ready' : 'not ready yet'}</h2>${rows(r.list.map((l) => [l.title, `${l.status === 'ok' ? 'Complete' : l.status === 'warn' ? 'Warning' : 'Incomplete'} — ${l.detail}`]))}${r.improvements.length ? `<h2>Required improvements</h2><ul>${r.improvements.map((i) => `<li>${i}</li>`).join('')}</ul>` : ''}`); };
   return (
     <>
       <PageHead crumbs={[{ to: '/', label: 'Home' }, { label: 'Tools' }, { label: 'Site Readiness Planner' }]} title="Site readiness planner" lead="Check that your location is ready before the system arrives — power, backup, cooling and space." />

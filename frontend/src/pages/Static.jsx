@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Btn, Badge, PageHead, Field, Select, useToast, Toast } from '../components/ui.jsx';
-import { api } from '../lib/api.js';
+import { api } from '../api/index.js';
+import { useDocTitle } from '../hooks/useDocTitle.js';
 
 export function HowWeWork() {
+  useDocTitle('How we work');
   const steps = [['01', 'Understand', 'You describe your software, workload and constraints. The Requirement Builder turns this into a structured summary an engineer can review.', 'Requirement Builder · Site Readiness'], ['02', 'Specify', 'We size the hardware for your workload and configure a system, comparing options by suitability — not just price.', 'Sizing Calculators · Configurator · Compare'], ['03', 'Verify', 'Every component is checked for fit, power and cooling. Failed checks come with compatible alternatives. Your site is assessed before delivery.', 'Compatibility check · Site Readiness Planner'], ['04', 'Build and burn-in', 'Your system is assembled, tested and run under sustained load. You follow each stage and see the results, including drive health.', 'Build & Burn-in Tracker'], ['05', 'Support', 'Warranty, reports, quotations and technical support are kept together in your Client Area, with a ticket system and engineer follow-up.', 'Client Area · Support tickets']];
   return (
     <>
       <PageHead crumbs={[{ to: '/', label: 'Home' }, { label: 'How We Work' }]} title="How we work" lead="Every system follows the same path: understand, specify, verify, build and support — with an engineer involved at each step." />
       <div className="main"><div className="container">
-        {steps.map(([n, t, d, l]) => <article key={n} className="card how-step"><span className="num" aria-hidden="true">{n}</span><div style={{ display: 'grid', gap: 10 }}><h2>{t}</h2><p className="lead">{d}</p><p><span className="chipbar" style={{ background: 'var(--bg-tint)', color: 'var(--brand)' }}>{l}</span></p></div></article>)}
+        {steps.map(([n, t, d, l]) => <article key={n} className="card how-step"><span className="num" aria-hidden="true">{n}</span><div style={{ display: 'grid', gap: 10 }}><h2>{t}</h2><p className="lead">{d}</p><p><span className="chipbar" style={{ background: 'var(--bg-tint)', color: 'var(--brand-text)' }}>{l}</span></p></div></article>)}
         <div className="grid cols-3">{[['Fit', 'Physical dimensions, slots, clearances and connectors.'], ['Power', 'Peak draw versus supply capacity and circuit limits.'], ['Cooling', 'Airflow, thermals and the room environment.']].map(([t, d]) => <article key={t} className="card"><Badge kind="ok">Verified</Badge><h3>{t}</h3><p className="secondary">{d}</p></article>)}</div>
         <div className="band"><h2 className="h1">Ready to start? Begin with your workload.</h2><Btn to="/requirement-builder" kind="secondary">Start the requirement builder</Btn></div>
       </div></div>
@@ -17,6 +19,7 @@ export function HowWeWork() {
 }
 
 export function About() {
+  useDocTitle('About');
   return (
     <>
       <PageHead crumbs={[{ to: '/', label: 'Home' }, { label: 'About' }]} title="About Supercomputers" lead="An engineering-led provider of workstations, servers and high-performance computing systems in Pakistan." />
@@ -31,6 +34,7 @@ export function About() {
 }
 
 export function Contact() {
+  useDocTitle('Contact');
   const [f, setF] = useState({ name: '', company: '', email: '', type: 'System specification', msg: '' });
   const [err, setErr] = useState({}); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false);
   const [slot, setSlot] = useState('Mon 10:00'); const [toast, setToast] = useToast();
@@ -39,7 +43,7 @@ export function Contact() {
     e.preventDefault();
     const er = {}; if (!f.name.trim()) er.name = 'Please enter your name'; if (!/^\S+@\S+\.\S+$/.test(f.email)) er.email = 'Enter a valid email address'; if (f.msg.trim().length < 10) er.msg = 'Tell us a little more (at least 10 characters)';
     setErr(er); if (Object.keys(er).length) return;
-    setBusy(true); await api.sendEnquiry(f); setBusy(false); setSent(true);
+    setBusy(true); try { await api.sendEnquiry(f); setSent(true); } catch (x) { setErr({ form: x.message }); } setBusy(false);
   };
   return (
     <>
@@ -49,7 +53,7 @@ export function Contact() {
         {sent ? (
           <section className="card card--ok" style={{ padding: 32 }} role="status"><h2>Thank you, {f.name.split(' ')[0]}.</h2><p className="lead" style={{ color: 'inherit' }}>Your enquiry is with our engineers. We reply to {f.email} within one working day.</p><Btn kind="secondary" onClick={() => { setSent(false); setF({ name: '', company: '', email: '', type: 'System specification', msg: '' }); }}>Send another</Btn></section>
         ) : (
-          <form className="card" style={{ padding: 32 }} onSubmit={submit} noValidate><h2>Send us your enquiry</h2>
+          <form className="card" style={{ padding: 32 }} onSubmit={submit} noValidate><h2>Send us your enquiry</h2>{err.form && <div className="notice notice--err" role="alert">{err.form}</div>}
             <div className="form-grid"><Field label="Full name" value={f.name} onChange={set('name')} error={err.name} /><Field label="Company" value={f.company} onChange={set('company')} />
               <Field label="Email" type="email" value={f.email} onChange={set('email')} error={err.email} /><Select label="Enquiry type" value={f.type} onChange={set('type')} options={['System specification', 'Quotation', 'Technical support', 'Site visit']} />
               <Field label="How can we help?" area value={f.msg} onChange={set('msg')} error={err.msg} placeholder="Describe your workload, software and any deadlines…" className="span-2" /></div>
