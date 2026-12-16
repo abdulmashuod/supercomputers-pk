@@ -7,7 +7,7 @@ This folder contains the Figma UI/UX design for our project.
 
 ### Figma Design Link
 
-[View our Figma Design](https://www.figma.com/design/79duAY0z15ALqDSJzgcMnJ)
+[View Figma Design](https://www.figma.com/design/79duAY0z15ALqDSJzgcMnJ)
 
 ### Description
 
